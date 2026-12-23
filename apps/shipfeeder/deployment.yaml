@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipfeeder
+  namespace: apps
+  labels:
+    app.kubernetes.io/name: shipfeeder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shipfeeder
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      annotations:
+        # Set to "true" if you want Prometheus to scrape /metrics on port 80.
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/name: shipfeeder
+    spec:
+      containers:
+        - name: shipfeeder
+          image: ghcr.io/sdr-enthusiasts/docker-shipfeeder:latest
+          imagePullPolicy: Always
+          env:
+            - name: AISCATCHER_SHAREDATA
+              value: "true"
+            - name: AISCATCHER_SHAREKEY
+              valueFrom:
+                secretKeyRef:
+                  name: shipfeeder-secrets
+                  key: AISCATCHER_SHAREKEY
+            - name: AISCATCHER_FEEDER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: shipfeeder-secrets
+                  key: AISCATCHER_FEEDER_KEY
+            - name: PROMETHEUS_ENABLE
+              value: "on"
+            - name: MARINETRAFFIC_UDP_PORT
+              value: "10818"
+          ports:
+            - containerPort: 80
+              name: ais-web
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: ais-web
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            # Built-in script runs tcpdump for 60s on lo UDP port 34995,
+            # so timeoutSeconds must stay above 60s (Dockerfile uses 100s).
+            exec:
+              command:
+                - /healthcheck/healthcheck.sh
+            initialDelaySeconds: 60
+            periodSeconds: 120
+            timeoutSeconds: 90
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - mountPath: /dev/bus/usb
+              name: rtlsdr
+      volumes:
+        - name: rtlsdr
+          hostPath:
+            path: /dev/bus/usb
+            type: ""
