@@ -11,10 +11,9 @@ spec:
     matchLabels:
       app.kubernetes.io/name: shipfeeder
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
+    # Terminate the old pod before starting a new one so both don't contend
+    # for the exclusive USB RTL-SDR device (/dev/bus/usb).
+    type: Recreate
   template:
     metadata:
       annotations:
