@@ -56,14 +56,15 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
-            # Built-in script runs tcpdump for 60s on lo UDP port 34995,
-            # so timeoutSeconds must stay above 60s (Dockerfile uses 100s).
-            exec:
-              command:
-                - /healthcheck/healthcheck.sh
+            # Check the AIS-catcher HTTP endpoint instead of /healthcheck/healthcheck.sh
+            # (which runs tcpdump on lo:34995 for 60s and false-positives during quiet
+            # radio periods, causing unnecessary restarts).
+            httpGet:
+              path: /metrics
+              port: ais-web
             initialDelaySeconds: 60
-            periodSeconds: 120
-            timeoutSeconds: 90
+            periodSeconds: 60
+            timeoutSeconds: 5
             failureThreshold: 3
           resources:
             limits:
