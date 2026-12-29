@@ -17,6 +17,8 @@ spec:
         namespace: flux-system
       interval: 5m
   values:
+    securityContext:
+      privileged: true
     image:
       repository: homeassistant/home-assistant
       tag: 2026.12.4
