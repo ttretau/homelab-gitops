@@ -1,0 +1,87 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otbr
+  namespace: default
+  labels:
+    app: otbr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: otbr
+  template:
+    metadata:
+      labels:
+        app: otbr
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: "feature.node.kubernetes.io/custom-conbee"
+                    operator: In
+                    values: ["true"]
+      containers:
+        - name: otbr
+          image: ghcr.io/ownbee/hass-otbr-docker:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            privileged: true
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - NET_ADMIN
+          env:
+            - name: TZ
+              value: "Europe/Berlin"
+            - name: DEVICE
+              value: "/dev/usb-zbt2"
+            - name: BACKBONE_IF
+              value: "eno1"
+            - name: BAUDRATE
+              value: "460800"
+            - name: FLOW_CONTROL
+              value: "1"
+            - name: FIREWALL
+              value: "1"
+            - name: NAT64
+              value: "1"
+            - name: AUTOFLASH_FIRMWARE
+              value: "0"
+            - name: OTBR_REST_PORT
+              value: "8081"
+          ports:
+            - name: rest
+              containerPort: 8081
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/thread
+            - name: zbt2
+              mountPath: /dev/usb-zbt2
+            - name: tun
+              mountPath: /dev/net/tun
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: otbr-data-pvc
+        - name: zbt2
+          hostPath:
+            path: /dev/usb-zbt2
+        - name: tun
+          hostPath:
+            path: /dev/net/tun
+            type: CharDevice
