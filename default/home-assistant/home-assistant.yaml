@@ -61,6 +61,11 @@ spec:
         enabled: true
         type: hostPath
         hostPath: /dev/ttyUSB1
+      zbt2:
+        enabled: true
+        type: hostPath
+        hostPath: /dev/usb-zbt2
+        mountPath: /dev/usb-zbt2
       config:
         enabled: true
         existingClaim: nfs-data-pvc
