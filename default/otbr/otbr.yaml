@@ -61,6 +61,16 @@ spec:
             - name: rest
               containerPort: 8081
               protocol: TCP
+          startupProbe:
+            tcpSocket:
+              port: 8081
+            periodSeconds: 10
+            failureThreshold: 12
+          livenessProbe:
+            tcpSocket:
+              port: 8081
+            periodSeconds: 30
+            failureThreshold: 3
           volumeMounts:
             - name: data
               mountPath: /var/lib/thread
