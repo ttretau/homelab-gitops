@@ -73,7 +73,7 @@ spec:
             failureThreshold: 3
           volumeMounts:
             - name: data
-              mountPath: /var/lib/thread
+              mountPath: /data
             - name: zbt2
               mountPath: /dev/usb-zbt2
             - name: tun
