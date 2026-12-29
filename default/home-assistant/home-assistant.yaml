@@ -17,8 +17,6 @@ spec:
         namespace: flux-system
       interval: 5m
   values:
-    securityContext:
-      privileged: true
     image:
       repository: homeassistant/home-assistant
       tag: 2026.12.4
@@ -63,16 +61,6 @@ spec:
         enabled: true
         type: hostPath
         hostPath: /dev/ttyUSB1
-      zbt2:
-        enabled: true
-        type: hostPath
-        hostPath: /dev/usb-zbt2
-        mountPath: /dev/usb-zbt2
-      ttyacm0:
-        enabled: true
-        type: hostPath
-        hostPath: /dev/ttyACM0
-        mountPath: /dev/ttyACM0
       config:
         enabled: true
         existingClaim: nfs-data-pvc
